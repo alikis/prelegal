@@ -62,7 +62,7 @@ export default function NdaForm({ data, onChange }: Props) {
 
         <Field label="MNDA Term" hint="length of this MNDA">
           <div className="flex flex-col gap-2">
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm text-gray-700">
               <input
                 type="radio"
                 checked={data.mndaTermType === "expires"}
@@ -79,7 +79,7 @@ export default function NdaForm({ data, onChange }: Props) {
               />
               year(s) from Effective Date
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm text-gray-700">
               <input
                 type="radio"
                 checked={data.mndaTermType === "continues"}
@@ -92,7 +92,7 @@ export default function NdaForm({ data, onChange }: Props) {
 
         <Field label="Term of Confidentiality" hint="how long info is protected">
           <div className="flex flex-col gap-2">
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm text-gray-700">
               <input
                 type="radio"
                 checked={data.confidentialityType === "years"}
@@ -108,7 +108,7 @@ export default function NdaForm({ data, onChange }: Props) {
               />
               year(s) from Effective Date
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm text-gray-700">
               <input
                 type="radio"
                 checked={data.confidentialityType === "perpetuity"}
