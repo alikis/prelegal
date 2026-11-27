@@ -1,0 +1,182 @@
+- generic [active] [ref=f3e1]:
+  - generic [ref=f3e2]:
+    - generic [ref=f3e3]:
+      - generic [ref=f3e4]:
+        - heading "Mutual NDA Creator" [level=1] [ref=f3e5]
+        - paragraph [ref=f3e6]: Fill in the details to generate your agreement
+      - generic [ref=f3e7]:
+        - generic [ref=f3e8]:
+          - heading "Agreement Details" [level=2] [ref=f3e9]
+          - generic [ref=f3e10]:
+            - generic [ref=f3e11]:
+              - text: Purpose
+              - generic [ref=f3e12]: (how confidential information may be used)
+            - textbox [ref=f3e13]: Evaluating whether to enter into a business relationship with the other party.
+          - generic [ref=f3e14]:
+            - generic [ref=f3e15]: Effective Date
+            - textbox [ref=f3e16]: 2026-11-27
+          - generic [ref=f3e17]:
+            - generic [ref=f3e18]:
+              - text: MNDA Term
+              - generic [ref=f3e19]: (length of this MNDA)
+            - generic [ref=f3e20]:
+              - generic [ref=f3e21]:
+                - radio "Expires after 1 year(s) from Effective Date" [checked] [ref=f3e22]
+                - text: Expires after
+                - spinbutton [ref=f3e23]: "1"
+                - text: year(s) from Effective Date
+              - generic [ref=f3e24]:
+                - radio "Continues until terminated" [ref=f3e25]
+                - text: Continues until terminated
+          - generic [ref=f3e26]:
+            - generic [ref=f3e27]:
+              - text: Term of Confidentiality
+              - generic [ref=f3e28]: (how long info is protected)
+            - generic [ref=f3e29]:
+              - generic [ref=f3e30]:
+                - radio "1 year(s) from Effective Date" [checked] [ref=f3e31]
+                - spinbutton [ref=f3e32]: "1"
+                - text: year(s) from Effective Date
+              - generic [ref=f3e33]:
+                - radio "In perpetuity" [ref=f3e34]
+                - text: In perpetuity
+          - generic [ref=f3e35]:
+            - generic [ref=f3e36]:
+              - text: Governing Law
+              - generic [ref=f3e37]: (state)
+            - textbox "e.g. Delaware" [ref=f3e38]
+          - generic [ref=f3e39]:
+            - generic [ref=f3e40]:
+              - text: Jurisdiction
+              - generic [ref=f3e41]: (city or county and state)
+            - textbox "e.g. courts located in New Castle, DE" [ref=f3e42]
+        - generic [ref=f3e43]:
+          - heading "Party 1" [level=2] [ref=f3e44]
+          - generic [ref=f3e45]:
+            - generic [ref=f3e46]: Company
+            - textbox [ref=f3e47]
+          - generic [ref=f3e48]:
+            - generic [ref=f3e49]: Signatory Name
+            - textbox [ref=f3e50]
+          - generic [ref=f3e51]:
+            - generic [ref=f3e52]: Title
+            - textbox [ref=f3e53]
+          - generic [ref=f3e54]:
+            - generic [ref=f3e55]:
+              - text: Notice Address
+              - generic [ref=f3e56]: (email or postal)
+            - textbox [ref=f3e57]
+        - generic [ref=f3e58]:
+          - heading "Party 2" [level=2] [ref=f3e59]
+          - generic [ref=f3e60]:
+            - generic [ref=f3e61]: Company
+            - textbox [ref=f3e62]
+          - generic [ref=f3e63]:
+            - generic [ref=f3e64]: Signatory Name
+            - textbox [ref=f3e65]
+          - generic [ref=f3e66]:
+            - generic [ref=f3e67]: Title
+            - textbox [ref=f3e68]
+          - generic [ref=f3e69]:
+            - generic [ref=f3e70]:
+              - text: Notice Address
+              - generic [ref=f3e71]: (email or postal)
+            - textbox [ref=f3e72]
+    - generic [ref=f3e74]:
+      - generic [ref=f3e75]:
+        - generic [ref=f3e76]: Preview
+        - button "Download PDF" [ref=f3e77]
+      - generic [ref=f3e81]:
+        - heading "Mutual Non-Disclosure Agreement" [level=1] [ref=f3e82]
+        - paragraph [ref=f3e83]: Common Paper MNDA Standard Terms Version 1.0
+        - heading "Cover Page" [level=2] [ref=f3e84]
+        - generic [ref=f3e85]:
+          - paragraph [ref=f3e86]: Purpose
+          - paragraph [ref=f3e87]: How Confidential Information may be used
+          - text: Evaluating whether to enter into a business relationship with the other party.
+        - generic [ref=f3e88]:
+          - paragraph [ref=f3e89]: Effective Date
+          - text: 2026-11-27
+        - generic [ref=f3e90]:
+          - paragraph [ref=f3e91]: MNDA Term
+          - paragraph [ref=f3e92]: Expires 1 year(s) from Effective Date.
+        - generic [ref=f3e93]:
+          - paragraph [ref=f3e94]: Term of Confidentiality
+          - paragraph [ref=f3e95]: How long Confidential Information is protected
+          - paragraph [ref=f3e96]: 1 year(s) from Effective Date, but in the case of trade secrets until Confidential Information is no longer considered a trade secret under applicable laws.
+        - generic [ref=f3e97]:
+          - paragraph [ref=f3e98]: Governing Law & Jurisdiction
+          - paragraph [ref=f3e99]: "Governing Law: State not specified"
+          - paragraph [ref=f3e100]: "Jurisdiction: Jurisdiction not specified"
+        - generic [ref=f3e101]:
+          - paragraph [ref=f3e102]: By signing this Cover Page, each party agrees to enter into this MNDA as of the Effective Date.
+          - table [ref=f3e103]:
+            - rowgroup [ref=f3e104]:
+              - row [ref=f3e105]:
+                - columnheader [ref=f3e106]
+                - columnheader "PARTY 1" [ref=f3e107]
+                - columnheader "PARTY 2" [ref=f3e108]
+            - rowgroup [ref=f3e109]:
+              - row [ref=f3e110]:
+                - cell "Company" [ref=f3e111]
+                - cell [ref=f3e112]
+                - cell [ref=f3e113]
+              - row [ref=f3e114]:
+                - cell "Print Name" [ref=f3e115]
+                - cell [ref=f3e116]
+                - cell [ref=f3e117]
+              - row [ref=f3e118]:
+                - cell "Title" [ref=f3e119]
+                - cell [ref=f3e120]
+                - cell [ref=f3e121]
+              - row [ref=f3e122]:
+                - cell "Notice Address" [ref=f3e123]
+                - cell [ref=f3e124]
+                - cell [ref=f3e125]
+              - row [ref=f3e126]:
+                - cell "Signature" [ref=f3e127]
+                - cell [ref=f3e128]
+                - cell [ref=f3e129]
+              - row [ref=f3e130]:
+                - cell "Date" [ref=f3e131]
+                - cell [ref=f3e132]
+                - cell [ref=f3e133]
+        - paragraph [ref=f3e134]: Common Paper Mutual Non-Disclosure Agreement (Version 1.0) free to use under CC BY 4.0.
+        - separator [ref=f3e135]
+        - heading "Standard Terms" [level=2] [ref=f3e136]
+        - paragraph [ref=f3e138]:
+          - generic [ref=f3e139]: 1. Introduction.
+          - text: This Mutual Non-Disclosure Agreement (which incorporates these Standard Terms and the Cover Page) ("MNDA") allows each party ("Disclosing Party") to disclose or make available information in connection with the Purpose which (1) the Disclosing Party identifies to the receiving party ("Receiving Party") as "confidential", "proprietary", or the like or (2) should be reasonably understood as confidential or proprietary due to its nature and the circumstances of its disclosure ("Confidential Information"). Each party's Confidential Information also includes the existence and status of the parties' discussions and information on the Cover Page. Confidential Information includes technical or business information, product designs or roadmaps, requirements, pricing, security and compliance documentation, technology, inventions and know-how. To use this MNDA, the parties must complete and sign a cover page incorporating these Standard Terms ("Cover Page"). Each party is identified on the Cover Page and capitalized terms have the meanings given herein or on the Cover Page.
+        - paragraph [ref=f3e141]:
+          - generic [ref=f3e142]: 2. Use and Protection of Confidential Information.
+          - text: "The Receiving Party shall: (a) use Confidential Information solely for the Purpose; (b) not disclose Confidential Information to third parties without the Disclosing Party's prior written approval, except that the Receiving Party may disclose Confidential Information to its employees, agents, advisors, contractors and other representatives having a reasonable need to know for the Purpose, provided these representatives are bound by confidentiality obligations no less protective of the Disclosing Party than the applicable terms in this MNDA and the Receiving Party remains responsible for their compliance with this MNDA; and (c) protect Confidential Information using at least the same protections the Receiving Party uses for its own similar information but no less than a reasonable standard of care."
+        - paragraph [ref=f3e144]:
+          - generic [ref=f3e145]: 3. Exceptions.
+          - text: "The Receiving Party's obligations in this MNDA do not apply to information that it can demonstrate: (a) is or becomes publicly available through no fault of the Receiving Party; (b) it rightfully knew or possessed prior to receipt from the Disclosing Party without confidentiality restrictions; (c) it rightfully obtained from a third party without confidentiality restrictions; or (d) it independently developed without using or referencing the Confidential Information."
+        - paragraph [ref=f3e147]:
+          - generic [ref=f3e148]: 4. Disclosures Required by Law.
+          - text: The Receiving Party may disclose Confidential Information to the extent required by law, regulation or regulatory authority, subpoena or court order, provided (to the extent legally permitted) it provides the Disclosing Party reasonable advance notice of the required disclosure and reasonably cooperates, at the Disclosing Party's expense, with the Disclosing Party's efforts to obtain confidential treatment for the Confidential Information.
+        - paragraph [ref=f3e150]:
+          - generic [ref=f3e151]: 5. Term and Termination.
+          - text: This MNDA commences on the Effective Date and expires at the end of the MNDA Term. Either party may terminate this MNDA for any or no reason upon written notice to the other party. The Receiving Party's obligations relating to Confidential Information will survive for the Term of Confidentiality, despite any expiration or termination of this MNDA.
+        - paragraph [ref=f3e153]:
+          - generic [ref=f3e154]: 6. Return or Destruction of Confidential Information.
+          - text: "Upon expiration or termination of this MNDA or upon the Disclosing Party's earlier request, the Receiving Party will: (a) cease using Confidential Information; (b) promptly after the Disclosing Party's written request, destroy all Confidential Information in the Receiving Party's possession or control or return it to the Disclosing Party; and (c) if requested by the Disclosing Party, confirm its compliance with these obligations in writing. As an exception to subsection (b), the Receiving Party may retain Confidential Information in accordance with its standard backup or record retention policies or as required by law, but the terms of this MNDA will continue to apply to the retained Confidential Information."
+        - paragraph [ref=f3e156]:
+          - generic [ref=f3e157]: 7. Proprietary Rights.
+          - text: The Disclosing Party retains all of its intellectual property and other rights in its Confidential Information and its disclosure to the Receiving Party grants no license under such rights.
+        - paragraph [ref=f3e159]:
+          - generic [ref=f3e160]: 8. Disclaimer.
+          - text: ALL CONFIDENTIAL INFORMATION IS PROVIDED "AS IS", WITH ALL FAULTS, AND WITHOUT WARRANTIES, INCLUDING THE IMPLIED WARRANTIES OF TITLE, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+        - paragraph [ref=f3e162]:
+          - generic [ref=f3e163]: 9. Governing Law and Jurisdiction.
+          - text: This MNDA and all matters relating hereto are governed by, and construed in accordance with, the laws of the State of [Governing Law], without regard to the conflict of laws provisions of such [Governing Law]. Any legal suit, action, or proceeding relating to this MNDA must be instituted in the federal or state courts located in [Jurisdiction]. Each party irrevocably submits to the exclusive jurisdiction of such [Jurisdiction] in any such suit, action, or proceeding.
+        - paragraph [ref=f3e165]:
+          - generic [ref=f3e166]: 10. Equitable Relief.
+          - text: A breach of this MNDA may cause irreparable harm for which monetary damages are an insufficient remedy. Upon a breach of this MNDA, the Disclosing Party is entitled to seek appropriate equitable relief, including an injunction, in addition to its other remedies.
+        - paragraph [ref=f3e168]:
+          - generic [ref=f3e169]: 11. General.
+          - text: Neither party has an obligation under this MNDA to disclose Confidential Information to the other or proceed with any proposed transaction. Neither party may assign this MNDA without the prior written consent of the other party, except that either party may assign this MNDA in connection with a merger, reorganization, acquisition or other transfer of all or substantially all its assets or voting securities. Any assignment in violation of this Section is null and void. This MNDA will bind and inure to the benefit of each party's permitted successors and assigns. Waivers must be signed by the waiving party's authorized representative and cannot be implied from conduct. If any provision of this MNDA is held unenforceable, it will be limited to the minimum extent necessary so the rest of this MNDA remains in effect. This MNDA (including the Cover Page) constitutes the entire agreement of the parties with respect to its subject matter, and supersedes all prior and contemporaneous understandings, agreements, representations, and warranties, whether written or oral, regarding such subject matter. This MNDA may only be amended, modified, waived, or supplemented by an agreement in writing signed by both parties. Notices, requests and approvals under this MNDA must be sent in writing to the email or postal addresses on the Cover Page and are deemed delivered on receipt. This MNDA may be executed in counterparts, including electronic copies, each of which is deemed an original and which together form the same agreement.
+        - paragraph [ref=f3e170]: Common Paper Mutual Non-Disclosure Agreement Version 1.0 free to use under CC BY 4.0.
+  - button "Open Next.js Dev Tools" [ref=f3e176] [cursor=pointer]
+  - alert [ref=f3e180]
