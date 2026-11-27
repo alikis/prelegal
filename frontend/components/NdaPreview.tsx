@@ -43,7 +43,14 @@ export default function NdaPreview({ data }: Props) {
       const { toCanvas } = await import("html-to-image");
       const { jsPDF } = await import("jspdf");
 
-      const canvas = await toCanvas(previewRef.current, { pixelRatio: 2 });
+      const node = previewRef.current;
+      const canvas = await toCanvas(node, {
+        pixelRatio: 2,
+        canvasWidth: node.scrollWidth,
+        canvasHeight: node.scrollHeight,
+        width: node.scrollWidth,
+        height: node.scrollHeight,
+      });
 
       const imgData = canvas.toDataURL("image/png");
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
