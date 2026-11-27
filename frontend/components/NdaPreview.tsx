@@ -165,7 +165,7 @@ export default function NdaPreview({ data }: Props) {
       gap(8);
 
       // ── Standard Terms ─────────────────────────────────────────────
-      hline(); gap(2);
+      hline(); gap(6);
       writeLine("Standard Terms", ML, CW, 13, "bold");
       hline(); gap(1); hline(220); gap(7);
 
@@ -324,7 +324,7 @@ export default function NdaPreview({ data }: Props) {
 
           {/* Standard Terms */}
           <hr className="border-gray-300 mb-8" />
-          <h2 className="text-base font-bold mb-6 font-sans border-b pb-1">Standard Terms</h2>
+          <h2 className="text-base font-bold mb-6 font-sans">Standard Terms</h2>
 
           {[
             {
