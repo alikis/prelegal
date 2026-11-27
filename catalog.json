@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Mutual Non-Disclosure Agreement",
+    "description": "Common Paper Mutual Non-Disclosure Agreement standard terms (Version 1.0) for two parties to share confidential information.",
+    "filename": "templates/mutual-nda.md"
+  },
+  {
+    "name": "Mutual NDA Cover Page",
+    "description": "Cover page template for the Common Paper Mutual NDA, used to specify parties, purpose, effective date, and confidentiality terms.",
+    "filename": "templates/mutual-nda-coverpage.md"
+  },
+  {
+    "name": "Cloud Service Agreement",
+    "description": "Common Paper Cloud Service Agreement standard terms (Version 3.0) for selling and buying cloud software and SaaS products.",
+    "filename": "templates/csa.md"
+  },
+  {
+    "name": "Design Partner Agreement",
+    "description": "Common Paper Design Partner Agreement for giving early product access to a partner in exchange for feedback and program participation.",
+    "filename": "templates/design-partner-agreement.md"
+  },
+  {
+    "name": "Service Level Agreement",
+    "description": "Common Paper Service Level Agreement standard terms (Version 2.0) defining uptime commitments, response time targets, and service credits.",
+    "filename": "templates/sla.md"
+  },
+  {
+    "name": "Professional Services Agreement",
+    "description": "Common Paper Professional Services Agreement standard terms for engaging a provider to perform specific services and deliver work product.",
+    "filename": "templates/psa.md"
+  },
+  {
+    "name": "Data Processing Agreement",
+    "description": "Common Paper Data Processing Agreement for GDPR-compliant handling of personal data between a controller and processor, including EEA and UK SCCs.",
+    "filename": "templates/dpa.md"
+  },
+  {
+    "name": "Software License Agreement",
+    "description": "Common Paper Software License Agreement standard terms (Version 1.1) for licensing on-premises or installed software to customers.",
+    "filename": "templates/software-license-agreement.md"
+  },
+  {
+    "name": "Partnership Agreement",
+    "description": "Common Paper Partnership Agreement standard terms (Version 1.0) for companies working together with mutual obligations and trademark licenses.",
+    "filename": "templates/partnership-agreement.md"
+  },
+  {
+    "name": "Pilot Agreement",
+    "description": "Common Paper Pilot Agreement standard terms (Version 1.1) for giving prospective customers short-term evaluation access to a product.",
+    "filename": "templates/pilot-agreement.md"
+  },
+  {
+    "name": "Business Associate Agreement",
+    "description": "Common Paper Business Associate Agreement standard terms (Version 1.0) for HIPAA-compliant handling of Protected Health Information.",
+    "filename": "templates/baa.md"
+  },
+  {
+    "name": "AI Addendum",
+    "description": "Common Paper AI Addendum standard terms (Version 1.0) governing AI service usage, model training restrictions, and output ownership.",
+    "filename": "templates/ai-addendum.md"
+  }
+]
