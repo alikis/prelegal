@@ -14,6 +14,8 @@ COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen
 
 COPY backend/ ./
+COPY catalog.json /app/catalog.json
+COPY templates/ /app/templates/
 COPY --from=frontend-builder /app/frontend/out ./static
 
 RUN mkdir -p /data
