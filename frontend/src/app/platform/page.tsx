@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 interface CatalogItem {
   name: string;
@@ -10,26 +12,13 @@ interface CatalogItem {
 }
 
 interface NDAFields {
-  party1_company: string;
-  party1_name: string;
-  party1_title: string;
-  party1_address: string;
-  party2_company: string;
-  party2_name: string;
-  party2_title: string;
-  party2_address: string;
-  purpose: string;
-  effective_date: string;
-  nda_term: string;
-  confidentiality_term: string;
-  governing_law: string;
-  jurisdiction: string;
+  party1_company: string; party1_name: string; party1_title: string; party1_address: string;
+  party2_company: string; party2_name: string; party2_title: string; party2_address: string;
+  purpose: string; effective_date: string; nda_term: string; confidentiality_term: string;
+  governing_law: string; jurisdiction: string;
 }
 
-interface Message {
-  role: "user" | "assistant";
-  content: string;
-}
+interface Message { role: "user" | "assistant"; content: string; }
 
 const EMPTY_FIELDS: NDAFields = {
   party1_company: "", party1_name: "", party1_title: "", party1_address: "",
@@ -37,6 +26,10 @@ const EMPTY_FIELDS: NDAFields = {
   purpose: "", effective_date: "", nda_term: "", confidentiality_term: "",
   governing_law: "", jurisdiction: "",
 };
+
+function fieldCount(f: NDAFields) {
+  return Object.values(f).filter(v => v.trim() !== "").length;
+}
 
 export default function PlatformPage() {
   const router = useRouter();
@@ -57,12 +50,11 @@ export default function PlatformPage() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, sending]);
 
   async function fetchRendered(f: NDAFields) {
     const res = await fetch("/api/document/mutual-nda/render", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify(f),
     });
     const data = await res.json();
@@ -77,21 +69,17 @@ export default function PlatformPage() {
     setDocContent("");
     setIsComplete(false);
     setView("chat");
-
     setSending(true);
     try {
       const res = await fetch("/api/chat/mutual-nda", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [{ role: "user", content: "Hello, I'd like to create a Mutual NDA." }], fields: EMPTY_FIELDS }),
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [{ role: "user", content: "Hello, I'd like to draft a Mutual NDA." }], fields: EMPTY_FIELDS }),
       });
       const data = await res.json();
       setMessages([{ role: "assistant", content: data.reply }]);
       setFields(data.fields);
       await fetchRendered(data.fields);
-    } finally {
-      setSending(false);
-    }
+    } finally { setSending(false); }
   }
 
   async function sendMessage() {
@@ -101,20 +89,16 @@ export default function PlatformPage() {
     setMessages(newMessages);
     setInputText("");
     setSending(true);
-
     try {
       const res = await fetch("/api/chat/mutual-nda", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: newMessages, fields }),
       });
       const data = await res.json();
       setMessages(prev => [...prev, { role: "assistant", content: data.reply }]);
       setFields(data.fields);
       await fetchRendered(data.fields);
-    } finally {
-      setSending(false);
-    }
+    } finally { setSending(false); }
   }
 
   function downloadDocument() {
@@ -128,71 +112,116 @@ export default function PlatformPage() {
   }
 
   if (view === "chat" && selected) {
+    const filled = fieldCount(fields);
+    const total = 14;
+    const pct = Math.round((filled / total) * 100);
+
     return (
       <div style={s.shell}>
         <nav style={s.nav}>
           <span style={s.navLogo}>prelegal</span>
-          <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-            <button onClick={() => setView("catalog")} style={s.navBtn}>Back to Templates</button>
-            <button onClick={() => router.push("/")} style={s.navBtn}>Sign out</button>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            <button onClick={() => setView("catalog")} style={s.navOutlineBtn}>← Templates</button>
+            <button onClick={() => router.push("/")} style={s.navOutlineBtn}>Sign out</button>
           </div>
         </nav>
         <div style={s.chatShell}>
           {/* Chat panel */}
           <div style={s.chatPanel}>
-            <div style={s.chatHeader}>
-              <strong style={{ color: "#032147" }}>{selected.name}</strong>
-              <span style={{ fontSize: "0.8rem", color: "#888" }}>AI Assistant</span>
-            </div>
-            <div style={s.disclaimer}>
-              These documents are drafts for review purposes only and are subject to legal review.
+            <div style={s.chatPanelHeader}>
+              <div>
+                <div style={s.chatDocTitle}>{selected.name}</div>
+                <div style={s.chatDocSub}>AI Assistant</div>
+              </div>
+              <div style={s.progressPill}>
+                <div style={{ ...s.progressFill, width: `${pct}%` }} />
+              </div>
             </div>
             <div style={s.messageList}>
               {messages.map((m, i) => (
-                <div key={i} style={m.role === "user" ? s.userBubble : s.aiBubble}>
-                  {m.content}
+                <div key={i} style={m.role === "user" ? s.userBubbleWrap : s.aiBubbleWrap}>
+                  {m.role === "assistant" && <div style={s.aiAvatar}>AI</div>}
+                  <div style={m.role === "user" ? s.userBubble : s.aiBubble}>{m.content}</div>
                 </div>
               ))}
-              {sending && <div style={s.aiBubble}>...</div>}
+              {sending && (
+                <div style={s.aiBubbleWrap}>
+                  <div style={s.aiAvatar}>AI</div>
+                  <div style={s.aiBubble}>
+                    <span style={s.typingDot} />
+                    <span style={{ ...s.typingDot, animationDelay: "0.2s" }} />
+                    <span style={{ ...s.typingDot, animationDelay: "0.4s" }} />
+                  </div>
+                </div>
+              )}
               <div ref={messagesEndRef} />
             </div>
-            <div style={s.inputRow}>
-              <input
-                style={s.chatInput}
+            <div style={s.inputArea}>
+              <textarea
+                style={s.chatTextarea}
                 value={inputText}
                 onChange={e => setInputText(e.target.value)}
-                onKeyDown={e => e.key === "Enter" && !e.shiftKey && sendMessage()}
-                placeholder="Type your message..."
+                onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
+                placeholder="Type your message… (Enter to send)"
                 disabled={sending}
+                rows={2}
               />
               <button onClick={sendMessage} disabled={sending || !inputText.trim()} style={s.sendBtn}>
                 Send
               </button>
             </div>
           </div>
-          {/* Document preview panel */}
+          {/* Document panel */}
           <div style={s.docPanel}>
-            <div style={s.docHeader}>
-              <span style={{ fontWeight: 600, color: "#032147" }}>Document Preview</span>
-              <button
-                onClick={downloadDocument}
-                disabled={!docContent}
-                style={isComplete ? s.downloadBtnActive : s.downloadBtnDisabled}
-              >
-                {isComplete ? "Download (Ready)" : "Download Draft"}
-              </button>
+            <div style={s.docPanelHeader}>
+              <span style={s.docPanelTitle}>Document Preview</span>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                {isComplete && <span style={s.readyBadge}>Ready to download</span>}
+                <button
+                  onClick={downloadDocument}
+                  disabled={!docContent}
+                  style={docContent ? s.downloadBtn : s.downloadBtnDisabled}
+                >
+                  Download draft
+                </button>
+              </div>
             </div>
-            <div style={s.docContent}>
+            <div style={s.disclaimerBanner}>
+              This document is a draft only and is subject to legal review before use.
+            </div>
+            <div style={s.docScroll}>
               {docContent ? (
-                <pre style={s.docPre}>{docContent}</pre>
+                <div style={s.docBody} className="doc-body">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{docContent}</ReactMarkdown>
+                </div>
               ) : (
-                <p style={{ color: "#888", textAlign: "center", marginTop: "4rem" }}>
-                  Your document will appear here as you chat.
-                </p>
+                <div style={s.docEmpty}>
+                  <div style={s.docEmptyIcon}>📄</div>
+                  <div style={s.docEmptyText}>Your document will appear here as the AI collects information from you.</div>
+                </div>
               )}
             </div>
           </div>
         </div>
+        <style>{`
+          @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+          .typing-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#209dd7; animation:bounce 1.2s infinite ease-in-out; margin:0 2px; }
+          .doc-body h1 { font-size:1.3rem; font-weight:700; color:#032147; margin:0 0 0.5rem; }
+          .doc-body h2 { font-size:1rem; font-weight:700; color:#032147; margin:1.25rem 0 0.4rem; border-bottom:1px solid #e8ecf0; padding-bottom:0.3rem; }
+          .doc-body h3 { font-size:0.9rem; font-weight:700; color:#032147; margin:1rem 0 0.3rem; }
+          .doc-body p { font-size:0.85rem; color:#374151; line-height:1.7; margin:0.3rem 0; }
+          .doc-body a { color:#209dd7; }
+          .doc-body table { border-collapse:collapse; width:100%; font-size:0.82rem; margin:0.75rem 0; }
+          .doc-body th,.doc-body td { border:1px solid #e2e8f0; padding:0.5rem 0.75rem; text-align:left; }
+          .doc-body th { background:#f8fafc; font-weight:600; color:#032147; }
+          .doc-body ul,.doc-body ol { padding-left:1.4rem; margin:0.3rem 0; }
+          .doc-body li { font-size:0.85rem; color:#374151; line-height:1.7; }
+          .doc-body input[type=checkbox] { margin-right:0.4rem; }
+          .doc-body em { color:#6b7280; font-style:italic; }
+          .doc-body strong { font-weight:600; color:#032147; }
+          .doc-body hr { border:none; border-top:1px solid #e8ecf0; margin:1rem 0; }
+          .doc-body blockquote { border-left:3px solid #209dd7; padding-left:0.75rem; color:#6b7280; font-size:0.85rem; }
+        `}</style>
       </div>
     );
   }
@@ -201,26 +230,28 @@ export default function PlatformPage() {
     <div style={s.shell}>
       <nav style={s.nav}>
         <span style={s.navLogo}>prelegal</span>
-        <button onClick={() => router.push("/")} style={s.navBtn}>Sign out</button>
+        <button onClick={() => router.push("/")} style={s.navOutlineBtn}>Sign out</button>
       </nav>
-      <div style={s.catalogShell}>
-        <div style={s.catalogHeader}>
-          <h1 style={s.catalogTitle}>Choose a Document Template</h1>
-          <p style={s.catalogSub}>Select a template to begin drafting with AI assistance.</p>
+      <div style={s.catalogPage}>
+        <div style={s.catalogHero}>
+          <h1 style={s.catalogTitle}>What would you like to draft today?</h1>
+          <p style={s.catalogSub}>Choose a document type. Our AI will guide you through the rest.</p>
         </div>
         <div style={s.grid}>
           {catalog.map((item) => (
-            <div
+            <button
               key={item.filename}
               style={s.card}
               onClick={() => startChat(item)}
-              onMouseEnter={e => (e.currentTarget.style.boxShadow = "0 8px 32px rgba(32,157,215,0.18)")}
-              onMouseLeave={e => (e.currentTarget.style.boxShadow = s.card.boxShadow as string)}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = "#209dd7"; e.currentTarget.style.boxShadow = "0 4px 20px rgba(32,157,215,0.15)"; }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = "#e5e7eb"; e.currentTarget.style.boxShadow = "0 1px 4px rgba(3,33,71,0.06)"; }}
             >
               <div style={s.cardName}>{item.name}</div>
               <div style={s.cardDesc}>{item.description}</div>
-              <div style={s.cardCta}>Start drafting &rarr;</div>
-            </div>
+              <div style={s.cardFooter}>
+                <span style={s.cardCta}>Start drafting →</span>
+              </div>
+            </button>
           ))}
         </div>
       </div>
@@ -229,85 +260,122 @@ export default function PlatformPage() {
 }
 
 const s: Record<string, React.CSSProperties> = {
-  shell: { display: "flex", flexDirection: "column", minHeight: "100vh", background: "#f5f7fa" },
+  shell: { display: "flex", flexDirection: "column", minHeight: "100vh", background: "#f8fafc" },
   nav: {
     display: "flex", alignItems: "center", justifyContent: "space-between",
-    padding: "0 2rem", height: "58px", background: "#032147", color: "#fff", flexShrink: 0,
+    padding: "0 2rem", height: "56px", background: "#032147",
+    flexShrink: 0, borderBottom: "1px solid rgba(255,255,255,0.08)",
   },
-  navLogo: { fontSize: "1.4rem", fontWeight: 800, letterSpacing: "-0.5px", color: "#ecad0a" },
-  navBtn: {
-    background: "transparent", border: "1.5px solid rgba(255,255,255,0.3)", color: "#fff",
-    padding: "0.35rem 0.9rem", borderRadius: "6px", fontSize: "0.85rem", cursor: "pointer",
+  navLogo: { fontSize: "1.35rem", fontWeight: 800, letterSpacing: "-0.5px", color: "#ecad0a" },
+  navOutlineBtn: {
+    background: "transparent", border: "1.5px solid rgba(255,255,255,0.25)", color: "rgba(255,255,255,0.85)",
+    padding: "0.35rem 0.9rem", borderRadius: "6px", fontSize: "0.82rem", cursor: "pointer",
+    fontWeight: 500,
   },
-  catalogShell: { flex: 1, padding: "3rem 2rem", maxWidth: "1200px", margin: "0 auto", width: "100%" },
-  catalogHeader: { marginBottom: "2rem" },
-  catalogTitle: { fontSize: "1.75rem", fontWeight: 700, color: "#032147", margin: 0 },
-  catalogSub: { color: "#888", marginTop: "0.4rem" },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-    gap: "1.25rem",
-  },
-  card: {
-    background: "#fff", borderRadius: "10px", padding: "1.5rem",
-    boxShadow: "0 2px 8px rgba(3,33,71,0.07)", cursor: "pointer",
-    border: "1.5px solid #e8ecf0", transition: "box-shadow 0.15s",
-    display: "flex", flexDirection: "column", gap: "0.5rem",
-  },
-  cardName: { fontSize: "0.95rem", fontWeight: 700, color: "#032147" },
-  cardDesc: { fontSize: "0.82rem", color: "#555", lineHeight: 1.5, flex: 1 },
-  cardCta: { fontSize: "0.82rem", color: "#209dd7", fontWeight: 600, marginTop: "0.5rem" },
 
-  chatShell: { display: "flex", flex: 1, overflow: "hidden", height: "calc(100vh - 58px)" },
+  // Catalog
+  catalogPage: { flex: 1, padding: "3rem 3rem 4rem", maxWidth: "1140px", margin: "0 auto", width: "100%" },
+  catalogHero: { marginBottom: "2.5rem" },
+  catalogTitle: { fontSize: "1.9rem", fontWeight: 700, color: "#032147", margin: "0 0 0.5rem" },
+  catalogSub: { fontSize: "1rem", color: "#6b7280", margin: 0 },
+  grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "1.1rem" },
+  card: {
+    background: "#fff", borderRadius: "12px", padding: "1.5rem",
+    border: "1.5px solid #e5e7eb", boxShadow: "0 1px 4px rgba(3,33,71,0.06)",
+    cursor: "pointer", textAlign: "left", display: "flex", flexDirection: "column",
+    gap: "0.5rem", transition: "border-color 0.15s, box-shadow 0.15s",
+  },
+  cardName: { fontSize: "0.92rem", fontWeight: 700, color: "#032147" },
+  cardDesc: { fontSize: "0.8rem", color: "#6b7280", lineHeight: 1.55, flex: 1 },
+  cardFooter: { marginTop: "0.5rem" },
+  cardCta: { fontSize: "0.8rem", color: "#209dd7", fontWeight: 600 },
+
+  // Chat layout
+  chatShell: { display: "flex", flex: 1, overflow: "hidden", height: "calc(100vh - 56px)" },
   chatPanel: {
-    width: "420px", flexShrink: 0, display: "flex", flexDirection: "column",
-    background: "#fff", borderRight: "1px solid #e2e8f0",
+    width: "400px", flexShrink: 0, display: "flex", flexDirection: "column",
+    background: "#fff", borderRight: "1px solid #e5e7eb",
   },
-  chatHeader: {
-    padding: "1rem 1.25rem", borderBottom: "1px solid #e8ecf0",
-    display: "flex", flexDirection: "column", gap: "0.15rem",
+  chatPanelHeader: {
+    padding: "1.1rem 1.25rem", borderBottom: "1px solid #f0f4f8",
+    display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem",
   },
-  disclaimer: {
-    padding: "0.5rem 1.25rem", background: "#fff8e1",
-    borderBottom: "1px solid #ffe082", fontSize: "0.75rem", color: "#6d4c00",
+  chatDocTitle: { fontSize: "0.9rem", fontWeight: 700, color: "#032147" },
+  chatDocSub: { fontSize: "0.75rem", color: "#9ca3af", marginTop: "1px" },
+  progressPill: {
+    width: "80px", height: "6px", background: "#f0f4f8", borderRadius: "99px", overflow: "hidden", flexShrink: 0,
   },
-  messageList: { flex: 1, padding: "1rem 1.25rem", overflowY: "auto", display: "flex", flexDirection: "column", gap: "0.75rem" },
-  userBubble: {
-    alignSelf: "flex-end", background: "#753991", color: "#fff",
-    padding: "0.6rem 0.9rem", borderRadius: "14px 14px 2px 14px",
-    maxWidth: "80%", fontSize: "0.9rem", lineHeight: 1.5,
+  progressFill: { height: "100%", background: "#209dd7", borderRadius: "99px", transition: "width 0.4s ease" },
+  messageList: {
+    flex: 1, padding: "1.1rem 1rem", overflowY: "auto",
+    display: "flex", flexDirection: "column", gap: "0.9rem",
+  },
+  aiBubbleWrap: { display: "flex", alignItems: "flex-start", gap: "0.6rem" },
+  userBubbleWrap: { display: "flex", justifyContent: "flex-end" },
+  aiAvatar: {
+    width: "28px", height: "28px", borderRadius: "50%", background: "#209dd7",
+    color: "#fff", fontSize: "0.65rem", fontWeight: 700, display: "flex",
+    alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: "2px",
   },
   aiBubble: {
-    alignSelf: "flex-start", background: "#f0f4f8", color: "#032147",
-    padding: "0.6rem 0.9rem", borderRadius: "14px 14px 14px 2px",
-    maxWidth: "80%", fontSize: "0.9rem", lineHeight: 1.5,
+    background: "#f1f5f9", color: "#1e293b", padding: "0.65rem 0.9rem",
+    borderRadius: "4px 14px 14px 14px", maxWidth: "85%",
+    fontSize: "0.875rem", lineHeight: 1.55,
   },
-  inputRow: { display: "flex", padding: "0.75rem 1rem", gap: "0.5rem", borderTop: "1px solid #e8ecf0" },
-  chatInput: {
+  userBubble: {
+    background: "#753991", color: "#fff", padding: "0.65rem 0.9rem",
+    borderRadius: "14px 4px 14px 14px", maxWidth: "85%",
+    fontSize: "0.875rem", lineHeight: 1.55,
+  },
+  typingDot: {
+    display: "inline-block", width: "7px", height: "7px", borderRadius: "50%",
+    background: "#94a3b8", animation: "bounce 1.2s infinite ease-in-out", margin: "0 2px",
+  },
+  inputArea: {
+    padding: "0.75rem", borderTop: "1px solid #f0f4f8",
+    display: "flex", gap: "0.5rem", alignItems: "flex-end",
+  },
+  chatTextarea: {
     flex: 1, padding: "0.6rem 0.85rem", borderRadius: "8px",
-    border: "1.5px solid #e2e8f0", fontSize: "0.9rem", outline: "none",
+    border: "1.5px solid #e5e7eb", fontSize: "0.875rem", outline: "none",
+    resize: "none", fontFamily: "inherit", lineHeight: 1.5, color: "#032147",
+    background: "#fafafa",
   },
   sendBtn: {
     padding: "0.6rem 1.1rem", background: "#753991", color: "#fff",
-    border: "none", borderRadius: "8px", fontSize: "0.9rem", fontWeight: 600,
-    cursor: "pointer",
+    border: "none", borderRadius: "8px", fontSize: "0.875rem", fontWeight: 600,
+    cursor: "pointer", whiteSpace: "nowrap",
   },
-  docPanel: { flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" },
-  docHeader: {
-    padding: "0.85rem 1.5rem", borderBottom: "1px solid #e8ecf0", background: "#fff",
-    display: "flex", alignItems: "center", justifyContent: "space-between",
+
+  // Document panel
+  docPanel: { flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "#fafafa" },
+  docPanelHeader: {
+    padding: "0.85rem 1.75rem", borderBottom: "1px solid #e5e7eb", background: "#fff",
+    display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0,
   },
-  downloadBtnActive: {
+  docPanelTitle: { fontSize: "0.85rem", fontWeight: 600, color: "#6b7280", textTransform: "uppercase", letterSpacing: "0.06em" },
+  readyBadge: {
+    fontSize: "0.75rem", fontWeight: 600, color: "#059669",
+    background: "#d1fae5", padding: "0.2rem 0.65rem", borderRadius: "99px",
+  },
+  downloadBtn: {
     padding: "0.45rem 1rem", background: "#209dd7", color: "#fff",
-    border: "none", borderRadius: "6px", fontSize: "0.85rem", fontWeight: 600, cursor: "pointer",
+    border: "none", borderRadius: "6px", fontSize: "0.82rem", fontWeight: 600, cursor: "pointer",
   },
   downloadBtnDisabled: {
-    padding: "0.45rem 1rem", background: "#e2e8f0", color: "#888",
-    border: "none", borderRadius: "6px", fontSize: "0.85rem", cursor: "pointer",
+    padding: "0.45rem 1rem", background: "#e5e7eb", color: "#9ca3af",
+    border: "none", borderRadius: "6px", fontSize: "0.82rem", cursor: "not-allowed",
   },
-  docContent: { flex: 1, overflowY: "auto", padding: "1.5rem 2rem" },
-  docPre: {
-    whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "inherit",
-    fontSize: "0.85rem", lineHeight: 1.7, color: "#2d3748", margin: 0,
+  disclaimerBanner: {
+    padding: "0.5rem 1.75rem", background: "#fefce8", borderBottom: "1px solid #fde68a",
+    fontSize: "0.75rem", color: "#78350f", flexShrink: 0,
   },
+  docScroll: { flex: 1, overflowY: "auto", padding: "2rem 2.5rem" },
+  docBody: { maxWidth: "680px", margin: "0 auto" },
+  docEmpty: {
+    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+    height: "100%", gap: "1rem", paddingBottom: "4rem",
+  },
+  docEmptyIcon: { fontSize: "2.5rem", opacity: 0.3 },
+  docEmptyText: { fontSize: "0.9rem", color: "#9ca3af", textAlign: "center", maxWidth: "280px", lineHeight: 1.6 },
 };
