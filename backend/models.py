@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class NDAFields(BaseModel):
@@ -36,3 +36,17 @@ class ChatResponse(BaseModel):
 class RenderedDocument(BaseModel):
     content: str
     is_complete: bool
+
+
+class GenericChatRequest(BaseModel):
+    messages: list[ChatMessage]
+    fields: dict[str, str] = Field(default_factory=dict)
+
+
+class GenericChatResponse(BaseModel):
+    reply: str
+    fields: dict[str, str]
+
+
+class GenericRenderRequest(BaseModel):
+    fields: dict[str, str] = Field(default_factory=dict)

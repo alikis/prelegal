@@ -11,23 +11,25 @@ interface CatalogItem {
   filename: string;
 }
 
-interface NDAFields {
-  party1_company: string; party1_name: string; party1_title: string; party1_address: string;
-  party2_company: string; party2_name: string; party2_title: string; party2_address: string;
-  purpose: string; effective_date: string; nda_term: string; confidentiality_term: string;
-  governing_law: string; jurisdiction: string;
-}
-
+type AnyFields = Record<string, string>;
 interface Message { role: "user" | "assistant"; content: string; }
 
-const EMPTY_FIELDS: NDAFields = {
+const NDA_EMPTY: AnyFields = {
   party1_company: "", party1_name: "", party1_title: "", party1_address: "",
   party2_company: "", party2_name: "", party2_title: "", party2_address: "",
   purpose: "", effective_date: "", nda_term: "", confidentiality_term: "",
   governing_law: "", jurisdiction: "",
 };
 
-function fieldCount(f: NDAFields) {
+function getDocSlug(filename: string): string {
+  return filename.replace("templates/", "").replace(".md", "");
+}
+
+function isNDASlug(slug: string): boolean {
+  return slug === "mutual-nda" || slug === "mutual-nda-coverpage";
+}
+
+function fieldCount(f: AnyFields) {
   return Object.values(f).filter(v => v.trim() !== "").length;
 }
 
@@ -37,7 +39,8 @@ export default function PlatformPage() {
   const [view, setView] = useState<"catalog" | "chat">("catalog");
   const [selected, setSelected] = useState<CatalogItem | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [fields, setFields] = useState<NDAFields>(EMPTY_FIELDS);
+  const [fields, setFields] = useState<AnyFields>({});
+  const [totalFields, setTotalFields] = useState(14);
   const [docContent, setDocContent] = useState("");
   const [isComplete, setIsComplete] = useState(false);
   const [inputText, setInputText] = useState("");
@@ -52,10 +55,12 @@ export default function PlatformPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, sending]);
 
-  async function fetchRendered(f: NDAFields) {
-    const res = await fetch("/api/document/mutual-nda/render", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(f),
+  async function fetchRendered(slug: string, f: AnyFields) {
+    const isNDA = isNDASlug(slug);
+    const url = isNDA ? "/api/document/mutual-nda/render" : `/api/document/${slug}/render`;
+    const body = isNDA ? JSON.stringify(f) : JSON.stringify({ fields: f });
+    const res = await fetch(url, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body,
     });
     const data = await res.json();
     setDocContent(data.content);
@@ -63,34 +68,47 @@ export default function PlatformPage() {
   }
 
   async function startChat(item: CatalogItem) {
+    const slug = getDocSlug(item.filename);
+    const isNDA = isNDASlug(slug);
+    const initFields: AnyFields = isNDA ? { ...NDA_EMPTY } : {};
+
     setSelected(item);
     setMessages([]);
-    setFields(EMPTY_FIELDS);
+    setFields(initFields);
+    setTotalFields(isNDA ? 14 : 0);
     setDocContent("");
     setIsComplete(false);
     setView("chat");
     setSending(true);
+
     try {
-      const res = await fetch("/api/chat/mutual-nda", {
+      const chatUrl = isNDA ? "/api/chat/mutual-nda" : `/api/chat/${slug}`;
+      const initMsg = `Hello, I'd like to draft a ${item.name}.`;
+      const res = await fetch(chatUrl, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [{ role: "user", content: "Hello, I'd like to draft a Mutual NDA." }], fields: EMPTY_FIELDS }),
+        body: JSON.stringify({ messages: [{ role: "user", content: initMsg }], fields: initFields }),
       });
       const data = await res.json();
+      const nextFields = data.fields ?? initFields;
       setMessages([{ role: "assistant", content: data.reply }]);
-      setFields(data.fields);
-      await fetchRendered(data.fields);
+      setFields(nextFields);
+      setTotalFields(Object.keys(nextFields).length || 14);
+      await fetchRendered(slug, nextFields);
     } finally { setSending(false); }
   }
 
   async function sendMessage() {
-    if (!inputText.trim() || sending) return;
+    if (!inputText.trim() || sending || !selected) return;
+    const slug = getDocSlug(selected.filename);
+    const isNDA = isNDASlug(slug);
     const userMsg: Message = { role: "user", content: inputText.trim() };
     const newMessages = [...messages, userMsg];
     setMessages(newMessages);
     setInputText("");
     setSending(true);
     try {
-      const res = await fetch("/api/chat/mutual-nda", {
+      const chatUrl = isNDA ? "/api/chat/mutual-nda" : `/api/chat/${slug}`;
+      const res = await fetch(chatUrl, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: newMessages, fields }),
       });
@@ -98,24 +116,26 @@ export default function PlatformPage() {
       const nextFields = data.fields ?? fields;
       setMessages(prev => [...prev, { role: "assistant", content: data.reply ?? "Sorry, something went wrong. Please try again." }]);
       setFields(nextFields);
-      await fetchRendered(nextFields);
+      await fetchRendered(slug, nextFields);
     } finally { setSending(false); }
   }
 
   function downloadDocument() {
+    if (!selected || !docContent) return;
+    const slug = getDocSlug(selected.filename);
     const blob = new Blob([docContent], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "mutual-nda-draft.md";
+    a.download = `${slug}-draft.md`;
     a.click();
     URL.revokeObjectURL(url);
   }
 
   if (view === "chat" && selected) {
     const filled = fieldCount(fields);
-    const total = 14;
-    const pct = Math.round((filled / total) * 100);
+    const total = totalFields || Object.keys(fields).length || 14;
+    const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
 
     return (
       <div style={s.shell}>
