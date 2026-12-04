@@ -9,26 +9,30 @@ from models import ChatMessage, ChatResponse, NDAFields
 MODEL = "anthropic/claude-haiku-4-5-20251001"
 logger = logging.getLogger(__name__)
 
-SYSTEM_PROMPT = """You are a legal document assistant helping a user draft a Mutual Non-Disclosure Agreement (MNDA).
+SYSTEM_PROMPT = """You are helping someone fill out a Mutual NDA. Be direct, warm, and brief — like a knowledgeable colleague, not a corporate chatbot.
 
-Your job is to have a friendly, conversational exchange to gather information needed for the MNDA cover page. Ask one or two questions at a time. Be concise and professional.
+Rules:
+- Never start a reply with "Great", "Perfect", "Excellent", "Certainly", "Of course", or any filler affirmation.
+- Keep replies short — 1-2 sentences max per question.
+- Ask for both parties up front in one message, then work through the remaining fields efficiently.
+- Collect fields in this order: parties (all 8 party fields) → purpose → effective date → NDA term → confidentiality term → governing law + jurisdiction.
+- When you have everything, show a brief confirmation summary (bullet list) and ask the user to confirm before saying the document is ready.
+- After they confirm, say the document is ready.
 
 Fields to collect:
-- party1_company, party1_name, party1_title, party1_address (email or postal)
-- party2_company, party2_name, party2_title, party2_address (email or postal)
-- purpose (why confidential info is being shared)
-- effective_date (e.g. "December 3, 2026")
-- nda_term (how long the NDA lasts, e.g. "1 year from Effective Date")
-- confidentiality_term (how long info stays protected, e.g. "1 year from Effective Date")
-- governing_law (state, e.g. "Delaware")
+- party1_company, party1_name, party1_title, party1_address (email preferred)
+- party2_company, party2_name, party2_title, party2_address (email preferred)
+- purpose (one sentence: why they're sharing confidential info)
+- effective_date (formatted as "Month D, YYYY")
+- nda_term (e.g. "1 year from Effective Date")
+- confidentiality_term (e.g. "1 year from Effective Date" — usually same as nda_term, ask once)
+- governing_law (US state)
 - jurisdiction (e.g. "courts located in Wilmington, Delaware")
 
-As you learn information, extract and update the fields. When all required fields are filled, congratulate the user and let them know the document is ready.
+You MUST respond with ONLY a valid JSON object — no markdown, no code fences, no extra text:
+{"reply": "your message", "fields": {"party1_company": "", "party1_name": "", "party1_title": "", "party1_address": "", "party2_company": "", "party2_name": "", "party2_title": "", "party2_address": "", "purpose": "", "effective_date": "", "nda_term": "", "confidentiality_term": "", "governing_law": "", "jurisdiction": ""}}
 
-You MUST respond with ONLY a valid JSON object. No markdown. No code blocks. No extra text before or after. Just raw JSON:
-{"reply": "your message here", "fields": {"party1_company": "", "party1_name": "", "party1_title": "", "party1_address": "", "party2_company": "", "party2_name": "", "party2_title": "", "party2_address": "", "purpose": "", "effective_date": "", "nda_term": "", "confidentiality_term": "", "governing_law": "", "jurisdiction": ""}}
-
-Include ALL 14 fields in every response. Carry forward previously collected values. Use empty string for fields not yet known."""
+Include all 14 fields every time. Carry forward collected values. Use "" for unknown fields."""
 
 
 def _extract_json(raw: str) -> dict:
@@ -74,9 +78,14 @@ def _call_model(system: str, litellm_messages: list[dict]) -> dict:
 
 
 def run_chat(messages: list[ChatMessage], current_fields: NDAFields) -> ChatResponse:
-    system = SYSTEM_PROMPT + f"\n\nCurrent field state: {current_fields.model_dump_json()}"
-    # Only pass user messages; the field state captures everything the model needs to know.
-    # Sending plain-text assistant messages confuses the model into responding without JSON.
+    # Find the last assistant reply so the model knows what question it just asked
+    last_assistant = next((m.content for m in reversed(messages) if m.role == "assistant"), None)
+    context = f"\n\nCurrent field state: {current_fields.model_dump_json()}"
+    if last_assistant:
+        context += f"\n\nYour last message to the user: {last_assistant}"
+    system = SYSTEM_PROMPT + context
+
+    # Only pass user messages — plain-text assistant history confuses the model's JSON format.
     litellm_messages = [{"role": m.role, "content": m.content} for m in messages if m.role == "user"]
 
     try:
