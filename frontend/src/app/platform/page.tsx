@@ -95,9 +95,10 @@ export default function PlatformPage() {
         body: JSON.stringify({ messages: newMessages, fields }),
       });
       const data = await res.json();
-      setMessages(prev => [...prev, { role: "assistant", content: data.reply }]);
-      setFields(data.fields);
-      await fetchRendered(data.fields);
+      const nextFields = data.fields ?? fields;
+      setMessages(prev => [...prev, { role: "assistant", content: data.reply ?? "Sorry, something went wrong. Please try again." }]);
+      setFields(nextFields);
+      await fetchRendered(nextFields);
     } finally { setSending(false); }
   }
 
