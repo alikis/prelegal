@@ -120,16 +120,22 @@ export default function PlatformPage() {
     } finally { setSending(false); }
   }
 
-  function downloadDocument() {
+  async function downloadDocument() {
     if (!selected || !docContent) return;
     const slug = getDocSlug(selected.filename);
-    const blob = new Blob([docContent], { type: "text/markdown" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${slug}-draft.md`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const element = document.querySelector(".doc-body") as HTMLElement;
+    if (!element) return;
+    // @ts-ignore – no type declarations for html2pdf.js
+    const html2pdf = (await import("html2pdf.js")).default;
+    html2pdf()
+      .set({
+        margin: [0.75, 0.75, 0.75, 0.75],
+        filename: `${slug}-draft.pdf`,
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
+      })
+      .from(element)
+      .save();
   }
 
   if (view === "chat" && selected) {
@@ -203,7 +209,7 @@ export default function PlatformPage() {
                   disabled={!docContent}
                   style={docContent ? s.downloadBtn : s.downloadBtnDisabled}
                 >
-                  Download draft
+                  Download PDF
                 </button>
               </div>
             </div>
