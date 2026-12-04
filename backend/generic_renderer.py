@@ -35,8 +35,8 @@ def render_generic_doc(doc_slug: str, fields: dict[str, str]) -> RenderedDocumen
         "",
         f"### {cfg.party1_role}",
         "",
-        "| Field | Value |",
-        "|-------|-------|",
+        "| | |",
+        "|---|---|",
         f"| Company | {_val(fields.get('party1_company', ''), 'not provided')} |",
         f"| Name | {_val(fields.get('party1_name', ''), 'not provided')} |",
         f"| Title | {_val(fields.get('party1_title', ''), 'not provided')} |",
@@ -44,8 +44,8 @@ def render_generic_doc(doc_slug: str, fields: dict[str, str]) -> RenderedDocumen
         "",
         f"### {cfg.party2_role}",
         "",
-        "| Field | Value |",
-        "|-------|-------|",
+        "| | |",
+        "|---|---|",
         f"| Company | {_val(fields.get('party2_company', ''), 'not provided')} |",
         f"| Name | {_val(fields.get('party2_name', ''), 'not provided')} |",
         f"| Title | {_val(fields.get('party2_title', ''), 'not provided')} |",
@@ -53,15 +53,15 @@ def render_generic_doc(doc_slug: str, fields: dict[str, str]) -> RenderedDocumen
         "",
         "### Agreement Details",
         "",
-        "| Field | Value |",
-        "|-------|-------|",
+        "| | |",
+        "|---|---|",
         f"| Effective Date | {_val(fields.get('effective_date', ''), 'not provided')} |",
         f"| Governing Law | {_val(fields.get('governing_law', ''), 'not provided')} |",
         f"| Jurisdiction | {_val(fields.get('jurisdiction', ''), 'not provided')} |",
     ]
 
     if cfg.extra_fields:
-        lines += ["", "### Additional Terms", "", "| Field | Value |", "|-------|-------|"]
+        lines += ["", "### Additional Terms", "", "| | |", "|---|---|"]
         for key in cfg.extra_fields:
             lines.append(f"| {_label(key)} | {_val(fields.get(key, ''), 'not provided')} |")
 

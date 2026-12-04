@@ -238,9 +238,14 @@ export default function PlatformPage() {
           .doc-body h3 { font-size:0.9rem; font-weight:700; color:#032147; margin:1rem 0 0.3rem; }
           .doc-body p { font-size:0.85rem; color:#374151; line-height:1.7; margin:0.3rem 0; }
           .doc-body a { color:#209dd7; }
-          .doc-body table { border-collapse:collapse; width:100%; font-size:0.82rem; margin:0.75rem 0; }
-          .doc-body th,.doc-body td { border:1px solid #e2e8f0; padding:0.5rem 0.75rem; text-align:left; }
-          .doc-body th { background:#f8fafc; font-weight:600; color:#032147; }
+          .doc-body table { border-collapse:collapse; width:100%; font-size:0.82rem; margin:0.75rem 0; table-layout:fixed; border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; }
+          .doc-body thead { display:none; }
+          .doc-body td { border:none; border-bottom:1px solid #e2e8f0; padding:0.55rem 0.9rem; text-align:left; vertical-align:top; word-break:break-word; }
+          .doc-body td:first-child { width:38%; border-right:1px solid #e2e8f0; font-weight:600; color:#032147; background:#f8fafc; }
+          .doc-body tr:last-child td { border-bottom:none; }
+          .doc-body tbody tr:nth-child(odd) td:not(:first-child) { background:#fff; }
+          .doc-body tbody tr:nth-child(even) td:not(:first-child) { background:#f8fafc; }
+          .doc-body tbody tr:hover td { background:#f0f7ff; }
           .doc-body ul,.doc-body ol { padding-left:1.4rem; margin:0.3rem 0; }
           .doc-body li { font-size:0.85rem; color:#374151; line-height:1.7; }
           .doc-body input[type=checkbox] { margin-right:0.4rem; }
